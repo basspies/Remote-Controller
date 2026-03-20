@@ -1,0 +1,23 @@
+{
+  "name": "remote-controller",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/basspies/Remote-Controller#readme",
+  "bugs": {
+    "url": "https://github.com/basspies/Remote-Controller/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/basspies/Remote-Controller.git"
+  },
+  "license": "MIT",
+  "author": "bas spies",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "ws": "^8.19.0"
+  }
+}
