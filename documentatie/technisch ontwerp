@@ -1,0 +1,133 @@
+Technisch Ontwerp – Remote Controller Shooter Game
+1. Inleiding
+Dit document beschrijft de technische uitwerking van de Remote Controller drone Shooter Game.
+________________________________________
+2. Architectuuroverzicht
+Het systeem is opgebouwd volgens een client-server architectuur en bestaat uit drie hoofdcomponenten:
+•	Game Client (groot scherm) 
+•	Controller Client (smartphone) 
+•	Server 
+Overzicht:
+•	Clients communiceren met de server via WebSockets 
+•	De server verwerkt alle game logica 
+•	De game client ontvangt en rendert de game state 
+________________________________________
+3. Technologiekeuze
+Frontend (Game Client)
+•	HTML5 Canvas
+•	JavaScript 
+Frontend (Controller)
+•	HTML, CSS, JavaScript 
+Backend (Server)
+•	Node.js 
+•	WebSocket library
+Communicatie
+•	WebSockets (realtime bidirectionele communicatie) 
+________________________________________
+4. Netwerkarchitectuur
+Verbinding
+•	Clients verbinden met de server via een WebSocket-verbinding 
+Datastroom
+Controller → Server
+•	Bewegingsinput (x, y) 
+•	Acties (schieten) 
+Server → Game Client
+•	Posities van spelers 
+•	Kogels 
+•	Scores en game status 
+________________________________________
+5. Componenten
+5.1 Controller Client
+Verantwoordelijkheden:
+•	Registreren van touch input 
+•	Versturen van input naar server 
+•	Weergeven van eenvoudige UI 
+Belangrijke modules:
+•	Input handler 
+•	Network module (WebSocket client) 
+•	UI rendering 
+________________________________________
+5.2 Game Client
+Verantwoordelijkheden:
+•	Renderen van het speelveld 
+•	Weergeven van spelers en objecten 
+•	Ontvangen van game state updates 
+Belangrijke modules:
+•	Render engine 
+•	Game loop 
+•	Network listener 
+________________________________________
+5.3 Server
+Verantwoordelijkheden:
+•	Beheren van game sessies (rooms) 
+•	Verwerken van input 
+•	Berekenen van game logica 
+•	Synchroniseren van game state 
+Belangrijke modules:
+•	Connection handler 
+•	Game engine (server-side)
+________________________________________
+6. Datastructuren
+Player object
+•	id 
+•	naam 
+•	positie (x, y) 
+•	richting 
+•	health 
+•	score 
+Bullet object
+•	id 
+•	positie (x, y) 
+•	richting 
+•	snelheid 
+•	eigenaar (player id) ________________________________________
+7. Game Loop (Server-side)
+De server draait een continue game loop (bijv. 60 updates per seconde):
+Stappen:
+1.	Verwerken van input van spelers 
+2.	Updaten van posities 
+3.	Genereren en verplaatsen van kogels 
+4.	Detecteren van collisions 
+5.	Updaten van scores en status 
+6.	Versturen van game state naar clients 
+________________________________________
+8. Communicatieprotocol
+Berichten van controller naar server
+o	directionX 
+o	directionY 
+•	input_shoot 
+o	boolean 
+________________________________________
+Berichten van server naar game client
+•	game_state 
+o	lijst van spelers 
+o	lijst van kogels 
+o	scores 
+o	game status 
+________________________________________
+9. Synchronisatie
+•	De server is leidend (authoritative server) 
+•	Clients sturen alleen input, geen game logica 
+•	Game client rendert op basis van server data 
+•	Updates worden frequent verstuurd (bijv. 20–60 keer per seconde) 
+________________________________________
+10. Beveiliging
+•	Input validatie op server 
+•	Bescherming tegen spam (rate limiting) 
+________________________________________
+11. Performance
+•	Minimaliseren van dataverkeer (alleen noodzakelijke updates) 
+•	Eventueel gebruik van delta updates 
+________________________________________
+12. Foutafhandeling
+•	Detectie van verbroken verbinding 
+•	Automatisch verwijderen van spelers bij disconnect ________________________________________
+13. Deployment
+Clients
+•	Game client gehost als webapplicatie 
+•	Controller toegankelijk via browser 
+________________________________________
+14. Schaalbaarheid
+•	Mogelijkheid tot horizontaal schalen van server 
+________________________________________
+

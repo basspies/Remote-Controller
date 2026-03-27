@@ -1,0 +1,82 @@
+Plan van Aanpak – Remote Controller drone shooter Game
+1. Concept en Functionaliteiten
+Het doel is een multiplayer 2D shooter game waarbij spelers hun telefoon gebruiken als controller en een centraal scherm het speelveld toont.
+
+Kernfunctionaliteiten:
+- 2D speelveld (top-down)
+- Spelers kunnen bewegen en schieten
+- Multiplayer ondersteuning 
+- Groot scherm toont de game, telefoon fungeert als controller
+
+2. Technische Architectuur
+De applicatie bestaat uit drie onderdelen:
+
+1. Game Client (groot scherm)
+- Verantwoordelijk voor rendering van het spel
+
+2. Controller Client (telefoon)
+- Verzamelt input van de speler
+
+3. Server
+- Verwerkt game logica en synchronisatie
+
+Aanbevolen technologie:
+- Frontend: HTML5 Canvas 
+- Controller: Webapplicatie (HTML/JavaScript)
+- Server: Node.js met WebSockets
+3. Communicatie
+Realtime communicatie wordt gerealiseerd via WebSockets.
+
+Datastromen:
+- Controller naar server: input (beweging, schieten)
+- Server naar game: game state (posities, kogels, scores)
+
+Flow:
+1. Game genereert room code
+2. Speler voert code in op telefoon
+3. Server koppelt speler aan sessie
+4. Controller Ontwerp
+De controller bevat:
+- Virtuele joystick voor beweging
+- Knop voor schieten
+
+Technische eisen:
+- Touch input verwerking
+- Regelmatige updates naar server (circa 60 keer per seconde)
+5. Game Logica
+Belangrijke componenten:
+- Movement systeem
+- Shooting systeem (kogels genereren)
+- Collision detectie
+- Game loop (updates en rendering)
+6. Server Logica
+De server beheert:
+- Spelers en rooms
+- Posities en beweging
+- Collision detectie
+- Synchronisatie van game state
+
+Structuur:
+- Rooms
+- Player objecten
+- Bullet objecten
+8. Gebruikerservaring
+Elementen:
+- Visuele feedback bij hits 
+- Game over scherm
+9. MVP (Minimum Viable Product)
+Eerste versie bevat:
+- Eén speelveld
+- Basis multiplayer
+- Beweging en schieten
+10. Testen
+Testgebieden:
+- Netwerkvertraging
+- Meerdere spelers
+- Compatibiliteit met verschillende apparaten
+11. Deployment
+Hosting:
+- Server: cloud platform
+- Frontend: statische hosting
+
+Doel is online toegankelijkheid voor spelers

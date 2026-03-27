@@ -1,0 +1,151 @@
+Functioneel Ontwerp – Remote Controller drone Shooter Game
+1. Inleiding
+
+De Remote Controller drone Shooter Game is een multiplayer 2D spel waarbij spelers hun smartphone gebruiken als controller en een centraal scherm het speelveld toont.
+
+De smartphone fungeert als invoerapparaat voor beweging en acties, terwijl het grote scherm het spel visueel weergeeft.
+
+De applicatie bestaat uit:
+
+een webpagina op de smartphone (controller)
+een applicatie of webpagina op het grote scherm (game)
+een server voor communicatie en verwerking
+
+De communicatie verloopt via internet of lokaal netwerk (wifi).
+
+2. Doel van het systeem
+
+Het systeem moet ervoor zorgen dat gebruikers:
+
+kunnen deelnemen aan een multiplayer game via hun smartphone
+hun speler kunnen besturen (bewegen en schieten)
+realtime interactie hebben met andere spelers
+eenvoudig verbinding kunnen maken met een game
+3. Gebruikers
+
+Er zijn meerdere gebruikers:
+
+Speler
+heeft een smartphone
+wil deelnemen aan de game
+bestuurt een karakter
+Host (optioneel)
+start de game op het grote scherm
+beheert de sessie
+4. Functionele eisen
+4.1 Verbinding maken
+Gebruiker opent de webpagina op de smartphone
+Voert een gamecode in of scant een QR-code
+Het systeem controleert de code
+Bij geldige code wordt verbinding gemaakt met de game
+Bij ongeldige code wordt toegang geweigerd
+4.2 Speler joinen
+Speler krijgt een unieke positie in het spel
+Speler kiest of krijgt automatisch een naam
+Speler verschijnt in de game
+4.3 Bewegen
+Beweging via virtuele joystick op de smartphone
+Input wordt realtime naar de server gestuurd
+Speler beweegt vloeiend op het scherm
+4.4 Schieten
+Speler kan schieten via een knop
+Actie wordt doorgestuurd naar de server
+Kogels worden zichtbaar in de game
+4.5 Collision en damage
+Kogels kunnen spelers raken
+Bij een hit wordt schade toegebracht
+Spelers kunnen uitgeschakeld worden
+4.6 Game status
+Het systeem houdt scores bij
+Het systeem bepaalt wanneer een ronde eindigt
+Winnaar wordt weergegeven
+4.7 Verbinding beheren
+Speler kan verbinding verlaten
+Verbinding wordt automatisch verbroken bij verlies van netwerk
+Speler verdwijnt uit het spel bij disconnect
+5. Niet-functionele eisen
+Performance
+Lage latency (realtime gameplay)
+Snelle verwerking van input
+Gebruiksvriendelijkheid
+Eenvoudige interface op smartphone
+Duidelijke weergave op groot scherm
+Compatibiliteit
+Werkt in moderne mobiele browsers
+Werkt op verschillende schermformaten
+Betrouwbaarheid
+Stabiele verbinding met meerdere spelers
+Correcte synchronisatie van game state
+Beveiliging
+Toegang via unieke gamecode
+Alleen verbonden spelers kunnen deelnemen
+6. Systeemoverzicht
+
+Het systeem bestaat uit:
+
+Smartphone (controller / client)
+Groot scherm (game client)
+Server (verwerking en synchronisatie)
+
+De smartphone stuurt:
+
+beweging (richting)
+schietacties
+verbindingsgegevens
+
+De server verwerkt:
+
+spelersposities
+kogels en collisions
+game status
+7. Gebruikersinterface
+Smartphone (controller)
+
+Verbindingsscherm
+
+Invoer veld voor gamecode
+Verbind knop
+
+Hoofdscherm
+
+Virtuele joystick
+Schietknop
+Eventueel extra knoppen
+Verbindingsstatus
+Groot scherm (game)
+Speelveld (2D arena)
+Spelers (met naam)
+Kogels en effecten
+Scorebord
+Game status (start/einde)
+8. Belangrijkste processen
+Verbinden
+Gebruiker opent controllerpagina
+Voert gamecode in
+Server valideert code
+Speler wordt toegevoegd aan game
+Gameplay
+Speler geeft input via telefoon
+Input wordt naar server gestuurd
+Server verwerkt acties
+Game scherm wordt geüpdatet
+Schieten en raken
+Speler drukt op schietknop
+Server genereert kogel
+Collision wordt berekend
+Bij hit wordt schade toegepast
+9. Acceptatiecriteria
+
+Het systeem werkt correct wanneer:
+
+spelers kunnen verbinden via smartphone
+spelers kunnen bewegen en schieten
+meerdere spelers tegelijk kunnen spelen
+de game realtime reageert
+verbinding stabiel blijft tijdens gameplay
+10. Toekomstige uitbreidingen
+Power-ups toevoegen
+Meerdere maps
+Teamsysteem
+Chatfunctionaliteit
+Accounts en statistieken
