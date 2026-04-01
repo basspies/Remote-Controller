@@ -1,0 +1,112 @@
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Game</title>
+      <style>
+        body {
+          margin: 0;
+          padding: 20px;
+          background-color: #ffffff;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 20px;
+          justify-content: center;
+        }
+        .drone-container {
+          border: 2px solid #333;
+          padding: 10px;
+          border-radius: 5px;
+          background-color: #f0f0f0;
+          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .drone-container img {
+          width: 100px;
+          height: 100px;
+          display: block;
+          background-color: white;
+          padding: 5px;
+        }
+        .drone-label {
+          color: #333;
+          text-align: center;
+          margin-top: 5px;
+          font-weight: bold;
+          font-size: 14px;
+        }
+      </style>
+    </head>
+    <body>
+      <div id="status" style="padding: 10px; font-weight: bold; color: #333;">Waiting for players...</div>
+      <div id="drone-grid" style="display:flex; flex-wrap:wrap; gap:20px; justify-content:center;"></div>
+      <div id="no-players" style="color:#444; text-align:center; margin-top:20px;">Geen players verbonden</div>
+      <script>
+        const socket = new WebSocket('ws://localhost:8080');
+        const playerDrones = new Map();
+        const droneContainer = document.getElementById('drone-grid');
+        const statusEl = document.getElementById('status');
+        const noPlayersEl = document.getElementById('no-players');
+        
+        function updateNoPlayersText() {
+          noPlayersEl.textContent = playerDrones.size === 0 ? 'Geen players verbonden' : '';
+        }
+        updateNoPlayersText();
+
+        socket.addEventListener('open', () => {
+          console.log('Connected to server');
+        });
+
+        socket.addEventListener('message', event => {
+          const message = event.data;
+          const joinMatch = message.match(/^player_(\d+)_joined$/);
+          const leaveMatch = message.match(/^player_(\d+)_left$/);
+          
+          if (joinMatch) {
+            const playerId = joinMatch[1];
+            const container = document.createElement('div');
+            container.className = 'drone-container';
+            container.id = `drone-${playerId}`;
+            
+            const droneImg = document.createElement('img');
+            droneImg.src = 'sprites/drone.png';
+            droneImg.alt = `drone-${playerId}`;
+            droneImg.style.width = '100px';
+            droneImg.style.height = '100px';
+            droneImg.style.border = '1px solid #999';
+            droneImg.style.background = '#fff';
+            droneImg.style.objectFit = 'contain';
+            droneImg.onload = () => console.log(`Drone image loaded for player ${playerId}: ${droneImg.naturalWidth}x${droneImg.naturalHeight}`);
+            droneImg.onerror = () => {
+              console.warn('Drone sprite is not loaded, toon fallback');
+              droneImg.style.background = '#fc0';
+              droneImg.style.border = '2px solid #c00';
+              droneImg.alt = 'missing drone.png';
+            };
+            container.appendChild(droneImg);
+            
+            const label = document.createElement('div');
+            label.className = 'drone-label';
+            label.textContent = `Player ${playerId}`;
+            container.appendChild(label);
+            
+            droneContainer.appendChild(container);
+            playerDrones.set(playerId, container);
+            updateNoPlayersText();
+            statusEl.textContent = `Player ${playerId} joined`;
+          } else if (leaveMatch) {
+            const playerId = leaveMatch[1];
+            if (playerDrones.has(playerId)) {
+              const container = playerDrones.get(playerId);
+              droneContainer.removeChild(container);
+              playerDrones.delete(playerId);
+              updateNoPlayersText();
+              statusEl.textContent = `Player ${playerId} left`;
+            }
+          }
+        });
+
+        socket.addEventListener('close', () => {
+          console.log('Disconnected from server');
+        });
+      </script>
+    </body>
+    </html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drone Controller</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+        .controller-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            text-align: center;
+            color: white;
+        }
+        h1 {
+            margin-top: 0;
+            font-size: 2em;
+        }
+        .joystick-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .joystick {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border: 3px solid white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+            cursor: grab;
+        }
+        .joystick.active {
+            cursor: grabbing;
+        }
+        .joystick-handle {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background-color: #667eea;
+            border: 2px solid white;
+            border-radius: 50%;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        .joystick-label {
+            position: absolute;
+            bottom: -30px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+        }
+        .status {
+            margin-top: 30px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            min-height: 20px;
+        }
+        .status.connected {
+            color: #90EE90;
+        }
+        .status.disconnected {
+            color: #FF6B6B;
+        }
+    </style>
+</head>
+<body>
+    <div class="controller-container">
+        <h1>🎮 Drone Controller</h1>
+        <p>Gebruik de joysticks om je drone te besturen</p>
+        
+        <div class="joystick-wrapper">
+            <div>
+                <div class="joystick" id="joystick-left">
+                    <div class="joystick-handle"></div>
+                    <div class="joystick-label">Movement</div>
+                </div>
+            </div>
+            <div>
+                <div class="joystick" id="joystick-right">
+                    <div class="joystick-handle"></div>
+                    <div class="joystick-label">Rotation</div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="status" class="status disconnected">Connecting...</div>
+    </div>
+
+    <script>
+        const socket = new WebSocket('ws://localhost:8080');
+        const statusDiv = document.getElementById('status');
+        let isConnected = false;
+
+        // Joystick setup
+        const joystickLeft = document.getElementById('joystick-left');
+        const joystickRight = document.getElementById('joystick-right');
+        const handleLeft = joystickLeft.querySelector('.joystick-handle');
+        const handleRight = joystickRight.querySelector('.joystick-handle');
+
+        let isDraggingLeft = false;
+        let isDraggingRight = false;
+
+        function getJoystickInput(event, joystickElement, handle) {
+            const rect = joystickElement.getBoundingClientRect();
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const touchX = event.touches ? event.touches[0].clientX - rect.left : event.clientX - rect.left;
+            const touchY = event.touches ? event.touches[0].clientY - rect.top : event.clientY - rect.top;
+
+            const deltaX = touchX - centerX;
+            const deltaY = touchY - centerY;
+            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            const maxDistance = rect.width / 2 - 25;
+
+            let x = deltaX;
+            let y = deltaY;
+
+            if (distance > maxDistance) {
+                const ratio = maxDistance / distance;
+                x *= ratio;
+                y *= ratio;
+            }
+
+            handle.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+
+            return {
+                x: x / maxDistance,
+                y: y / maxDistance
+            };
+        }
+
+        function resetJoystick(handle) {
+            handle.style.transform = 'translate(-50%, -50%)';
+        }
+
+        // Left joystick
+        joystickLeft.addEventListener('mousedown', () => { isDraggingLeft = true; joystickLeft.classList.add('active'); });
+        joystickLeft.addEventListener('touchstart', () => { isDraggingLeft = true; joystickLeft.classList.add('active'); });
+        joystickLeft.addEventListener('mousemove', (e) => {
+            if (isDraggingLeft) {
+                const input = getJoystickInput(e, joystickLeft, handleLeft);
+                sendDroneCommand('move', input);
+            }
+        });
+        joystickLeft.addEventListener('touchmove', (e) => {
+            if (isDraggingLeft) {
+                const input = getJoystickInput(e, joystickLeft, handleLeft);
+                sendDroneCommand('move', input);
+            }
+        });
+        document.addEventListener('mouseup', () => { isDraggingLeft = false; joystickLeft.classList.remove('active'); resetJoystick(handleLeft); });
+        document.addEventListener('touchend', () => { isDraggingLeft = false; joystickLeft.classList.remove('active'); resetJoystick(handleLeft); });
+
+        // Right joystick
+        joystickRight.addEventListener('mousedown', () => { isDraggingRight = true; joystickRight.classList.add('active'); });
+        joystickRight.addEventListener('touchstart', () => { isDraggingRight = true; joystickRight.classList.add('active'); });
+        joystickRight.addEventListener('mousemove', (e) => {
+            if (isDraggingRight) {
+                const input = getJoystickInput(e, joystickRight, handleRight);
+                sendDroneCommand('rotate', input);
+            }
+        });
+        joystickRight.addEventListener('touchmove', (e) => {
+            if (isDraggingRight) {
+                const input = getJoystickInput(e, joystickRight, handleRight);
+                sendDroneCommand('rotate', input);
+            }
+        });
+        document.addEventListener('mouseup', () => { isDraggingRight = false; joystickRight.classList.remove('active'); resetJoystick(handleRight); });
+        document.addEventListener('touchend', () => { isDraggingRight = false; joystickRight.classList.remove('active'); resetJoystick(handleRight); });
+
+        // WebSocket handlers
+        socket.addEventListener('open', () => {
+            console.log('Controller connected');
+            isConnected = true;
+            statusDiv.textContent = '✓ Connected - Ready to control';
+            statusDiv.classList.remove('disconnected');
+            statusDiv.classList.add('connected');
+            socket.send('controller_connected');
+        });
+
+        socket.addEventListener('message', (event) => {
+            console.log('Message from server:', event.data);
+        });
+
+        socket.addEventListener('close', () => {
+            console.log('Controller disconnected');
+            isConnected = false;
+            statusDiv.textContent = '✗ Disconnected';
+            statusDiv.classList.remove('connected');
+            statusDiv.classList.add('disconnected');
+        });
+
+        socket.addEventListener('error', (error) => {
+            console.error('WebSocket error:', error);
+            statusDiv.textContent = '✗ Connection error';
+            statusDiv.classList.remove('connected');
+            statusDiv.classList.add('disconnected');
+        });
+
+        function sendDroneCommand(action, data) {
+            if (isConnected) {
+                const command = {
+                    action: action,
+                    x: data.x.toFixed(2),
+                    y: data.y.toFixed(2)
+                };
+                socket.send(JSON.stringify(command));
+            }
+        }
+    </script>
+</body>
+</html>
